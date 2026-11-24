@@ -33,11 +33,11 @@ class SyncStorage {
 // Full list of Google Services subdomains - https://gist.github.com/abuvanth/b9fcbaf7c77c2954f96c6e556138ffe8
 function isGoogleServiceUrl(url) {
   return (
-    /^https?:\/\/[^?&]*(?:mail|drive|calendar|meet|docs|admin|photos|translate|keep|hangouts|chat|workspace|maps|news|ads|ediscovery|jamboard|earth|podcasts|classroom|business|myaccount|adsense|cloud|adwords|analytics|firebase|play|voice|tagmanager|duo|datastudio|optimize|merchants|finance|colab\.research|contacts|script|messages|search|stadia|developers|one|chrome|books|sites|groups|gemini|notebooklm|aistudio)\.google\.co.*/i.test(
+    /^https?:\/\/[^?&]*(?:mail|drive|calendar|meet|docs|admin|photos|translate|keep|hangouts|chat|workspace|maps|news|ads|ediscovery|jamboard|earth|podcasts|classroom|business|myaccount|adsense|cloud|adwords|analytics|firebase|play|voice|tagmanager|duo|datastudio|optimize|merchants|finance|colab\.research|contacts|script|messages|search|stadia|developers|one|chrome|books|sites|groups|gemini|notebooklm|aistudio|stitch)\.google\.co.*/i.test(
       url
     ) ||
     // test several services that switched from the pattern "https://maps.google.com" -> https://www.google.com/maps
-    /^https?:\/\/(www\.)?google\.co(?:m|\.[a-z]{2,3})\/(?:maps|finance|travel|flights)/i.test(
+    /^https?:\/\/(www\.)?google\.co(?:m|\.[a-z]{2,3})\/(?:maps|finance|travel|flights|search|webhp)/i.test(
       url
     )
   );
@@ -266,7 +266,15 @@ chrome.tabs.onCreated.addListener(async (tab) => {
 
   // Determine which account to use
   let accountId = defaultAccount;
+  const isSearchPage = /^https?:\/\/(?:www\.)?google\.(?:com|co\.[a-z]{2}|com\.[a-z]{2,3}|[a-z]{2,3})\/(?:search|webhp)(?:[/?#]|$)/i.test(url);
   for (const rule of customRules) {
+    if (rule.serviceName?.toLowerCase() === 'googlesearch' || rule.serviceUrl === 'google.com/search') {
+      if (isSearchPage) {
+        accountId = rule.accountId;
+        break;
+      }
+      continue;
+    }
     const reg = new RegExp(
       `^https?://[^?&]*${rule.serviceName.toLowerCase()}\\.google\\.co.*`,
       'is'
