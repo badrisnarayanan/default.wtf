@@ -12,7 +12,7 @@ Default Account+ for Google ("the Extension") is committed to protecting your pr
 
 ## What the Extension Stores
 
-Kept on your device only (`chrome.storage.local`):
+Kept on your device (`chrome.storage.local`). Versions up to 2.1.1 kept this list in synced storage, and that copy is not removed:
 - The list of Google accounts signed in to your browser (name, email address and profile picture link), read from Google so you can pick one
 
 Kept in your browser's settings storage (`chrome.storage.sync`), which Chrome or Firefox syncs between your own devices if you have sync enabled:
@@ -21,7 +21,7 @@ Kept in your browser's settings storage (`chrome.storage.sync`), which Chrome or
 
 ## Network Requests
 
-The only request the Extension makes is to `accounts.google.com`, to read the list of signed-in accounts.
+The Extension reads the list of signed-in accounts from `accounts.google.com`, and its popup loads their profile pictures from Google's image servers. It makes no other requests.
 
 ## Permissions Explained
 

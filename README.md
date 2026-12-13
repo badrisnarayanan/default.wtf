@@ -1,17 +1,23 @@
 # Default Account+ for Google
 
+Stop Google opening the wrong account. Choose which account opens Gmail, Meet, Drive, Calendar and more, with a different one per service if you like.
+
+**[Add to Chrome](https://chromewebstore.google.com/detail/igodiikdkigokadhojnklolcffhffdgf)** · [Website](https://badrisnarayanan.github.io/default.wtf/) · [Set a default Google account](https://badrisnarayanan.github.io/default.wtf/set-default-google-account.html) · [Google Meet opens the wrong account](https://badrisnarayanan.github.io/default.wtf/google-meet-wrong-account.html)
+
 A maintained fork of [default.wtf](https://github.com/uptechteam/default.wtf) updated for **Manifest V3** and modern Chrome versions.
 
 ## Features
 
 - Set a default Google account for all Google services
 - Create per-service rules (e.g., use Account #2 for Gmail, Account #1 for Drive)
-- Quick account switching with keyboard shortcuts (Alt+1 through Alt+9)
+- Quick account switching with keyboard shortcuts (Alt+1 to Alt+4, more can be assigned)
 - Supports 50+ Google services
 
 ## Installation
 
 ### Chrome
+[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/igodiikdkigokadhojnklolcffhffdgf), or load it from source:
+
 1. Download or clone this repository
 2. Open `chrome://extensions/`
 3. Enable "Developer mode"

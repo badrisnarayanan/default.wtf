@@ -38,6 +38,7 @@ jobs:
             -x "*.DS_Store" \
             -x "node_modules/*" \
             -x "tests/*" \
+            -x "docs/*" \
             -x "package.json" \
             -x "package-lock.json"
 

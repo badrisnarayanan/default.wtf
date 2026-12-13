@@ -1,0 +1,484 @@
+:root {
+  --personal: #3457d5;
+  --work: #0f7a63;
+  --school: #b5366c;
+  --ink: #221b30;
+  --muted: #5f586e;
+  --page: #f3f2f9;
+  --panel: #fff;
+  --line: #dddaea;
+  --edge: #8a849c;
+  --on-ink: #fff;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: Figtree, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --personal: #8ea4ff;
+    --work: #4fd1b0;
+    --school: #f584b2;
+    --ink: #f3f0fa;
+    --muted: #b3acc4;
+    --page: #17131f;
+    --panel: #221d2e;
+    --line: #393248;
+    --edge: #847a9a;
+    --on-ink: #17131f;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1.0625rem/1.65 var(--body);
+}
+
+.wrap {
+  width: min(70rem, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+a {
+  color: var(--personal);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--personal);
+  outline-offset: 3px;
+}
+
+h1, h2, h3 {
+  font-family: var(--display);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
+  font-weight: 800;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+  font-weight: 700;
+}
+
+h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+/* Header */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.75rem;
+  padding-block: 1.25rem;
+}
+
+.top a {
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.top a:hover {
+  color: var(--ink);
+}
+
+.top .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-right: auto;
+  color: var(--ink);
+  font: 700 1.1rem var(--display);
+}
+
+/* Buttons: the offset layers echo the stacked logo */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 1.5rem;
+  margin-top: 2rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: calc(0.95rem - 2px) calc(1.6rem - 2px);
+  border: 2px solid var(--page);
+  border-radius: 0.9rem;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 4px 4px 0 var(--personal), 8px 8px 0 var(--work);
+  transition: translate 0.15s, box-shadow 0.15s;
+}
+
+.button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.button:hover {
+  translate: -2px -2px;
+  box-shadow: 6px 6px 0 var(--personal), 12px 12px 0 var(--work);
+}
+
+.button:active {
+  translate: 4px 4px;
+  box-shadow: 0 0 0 var(--personal), 0 0 0 var(--work);
+}
+
+.button.quiet {
+  border: 2px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  padding-inline: 1.6rem;
+  box-shadow: none;
+}
+
+.button.quiet:hover {
+  border-color: var(--ink);
+  box-shadow: 0 6px 16px -10px var(--ink);
+}
+
+.choices span,
+.button.quiet {
+  border-color: var(--edge);
+}
+
+/* Hero */
+.hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
+  align-items: center;
+  gap: 3rem;
+  padding-block: 3rem 6rem;
+}
+
+.lead {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+
+/* Switchboard demo */
+.board {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--panel);
+  box-shadow: 0 30px 60px -40px #221b3080;
+}
+
+.board p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.route {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.75rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.route legend {
+  float: left;
+  padding: 0;
+  font-weight: 700;
+}
+
+.choices {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.choices input {
+  position: absolute;
+  opacity: 0;
+}
+
+.choices span {
+  display: block;
+  padding: 0.3rem 0.8rem;
+  border: 2px solid var(--line);
+  border-radius: 2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.choices span:hover {
+  border-color: var(--account);
+}
+
+.choices input:checked + span {
+  border-color: var(--account);
+  background: var(--account);
+  color: var(--panel);
+}
+
+.choices input:focus-visible + span {
+  outline: 3px solid var(--account);
+  outline-offset: 2px;
+}
+
+.personal {
+  --account: var(--personal);
+}
+
+.work {
+  --account: var(--work);
+}
+
+.school {
+  --account: var(--school);
+}
+
+.address {
+  display: block;
+  margin-top: 0.75rem;
+  padding: 0.7rem 1rem;
+  overflow-wrap: anywhere;
+  border-radius: 2rem;
+  background: var(--page);
+  font: 0.9rem var(--body);
+}
+
+.address b {
+  color: var(--account);
+}
+
+/* Sections */
+.band {
+  background: var(--panel);
+}
+
+.section {
+  padding-block: 5rem;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: center;
+  gap: 3rem;
+}
+
+.shot {
+  display: block;
+  width: calc(100% - 28px);
+  margin: 0 28px 28px 0;
+  height: auto;
+  border-radius: 1.25rem;
+  box-shadow: 14px 14px 0 var(--personal), 28px 28px 0 var(--work);
+}
+
+@media (min-width: 53.5rem) {
+  .split .shot {
+    order: -1;
+  }
+}
+
+.split.faq {
+  align-items: start;
+}
+
+.steps {
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  min-height: 2.5rem;
+  margin-bottom: 1.25rem;
+  padding-top: 0.375rem;
+  padding-left: 3.5rem;
+  counter-increment: step;
+}
+
+.steps li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--personal);
+  color: var(--panel);
+  content: counter(step);
+  font: 700 1.05rem var(--display);
+}
+
+.steps li:nth-child(3n + 2)::before {
+  background: var(--work);
+}
+
+.steps li:nth-child(3n)::before {
+  background: var(--school);
+}
+
+.services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.services li {
+  padding: 0.35rem 0.9rem;
+  border-radius: 2rem;
+  background: var(--line);
+  font-weight: 500;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  flex: 0 0 1ch;
+  content: "+";
+}
+
+details[open] > summary::before {
+  content: "\2212";
+}
+
+summary {
+  display: flex;
+  gap: 0.6rem;
+  list-style: none;
+  padding-block: 1.1rem;
+  font: 700 1.15rem var(--display);
+  cursor: pointer;
+}
+
+details p {
+  max-width: 38rem;
+  margin-top: 0;
+  color: var(--muted);
+}
+
+/* Guide pages */
+.article {
+  width: min(44rem, 100% - 2.5rem);
+  margin-inline: auto;
+  padding-block: 3rem 5rem;
+}
+
+.article h1 {
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+}
+
+.article h2 {
+  margin-top: 3.5rem;
+  font-size: 1.7rem;
+}
+
+.article .lead {
+  max-width: none;
+}
+
+code {
+  padding: 0.1em 0.35em;
+  white-space: nowrap;
+  border-radius: 0.35em;
+  background: var(--line);
+  font-size: 0.92em;
+}
+
+footer {
+  padding-block: 2.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.article + footer {
+  width: min(44rem, 100% - 2.5rem);
+}
+
+main:not(.article) + footer {
+  border-top: 0;
+}
+
+@media (forced-colors: active) {
+  .choices input:checked + span {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto;
+    transition: none !important;
+  }
+}
+
+/* Narrow windows: the name takes its own row so the links stay together */
+@media (max-width: 52rem) {
+  .top .brand {
+    width: 100%;
+  }
+}
+
+@media (max-width: 30rem) {
+  .top {
+    column-gap: 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .hero {
+    padding-block: 1.5rem 4rem;
+  }
+
+  .route {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
