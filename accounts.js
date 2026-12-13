@@ -1,136 +1,82 @@
-let defAccount = 0;
+// Signed-in Google accounts and the user's choices about them.
 
-window.onload = function () {
-  const accounts = document.getElementById("accounts_button");
-  accounts.onclick = function (event) {
-    openPage(event, "Accounts");
-  };
-  document.getElementById("rules_button").onclick = function (event) {
-    openPage(event, "Rules");
-  };
-  accounts.click();
-};
+import { api } from './api.js';
 
-function signIn(email) {
-  // A builder that returns a function to set the url to allow the user to log in to a signed out account
-  return (responses) => {
-    let response = responses[0],
-      url;
-    if (response.url.includes("google")) {
-      // Weak test for if Google will redirect to that url
-      url = new URL(response.url);
-    } else {
-      url = new URL("https://www.google.com/webhp");
-    }
-    let params = new URLSearchParams(url.search);
+const LIST_ACCOUNTS_URL =
+  'https://accounts.google.com/ListAccounts?gpsia=1&source=ogb&mo=1&origin=https://accounts.google.com';
 
-    // This empties the authuser and moves it to the end to model the format that Google uses for this
-    params.delete("authuser");
-    params.set("authuser", "");
+// ListAccounts answers with a script that posts a hex-escaped JSON string to its parent window.
+export function parseListAccounts(body) {
+  const escaped = body.match(/postMessage\('((?:\\.|[^'\\])*)'/)?.[1];
+  if (!escaped) throw new Error('Unrecognised ListAccounts response');
 
-    url.search = params.toString();
-    let newURL =
-      "https://accounts.google.com/AccountChooser?source=ogb&continue=" +
-      encodeURIComponent(url.toString()) +
-      "&Email=" +
-      email;
+  const json = escaped
+    .replace(/\\x([0-9a-fA-F]{2})/g, (match, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/\\\//g, '/')
+    .replace(/\\n/g, '');
 
-    window.open(newURL);
-    window.close(); // Just in case
-  };
-}
-
-function populate(response) {
-  // Create the GUI from the strange nested Array structure that Google accounts responds with
-  const accounts = response[1].map((info) => ({
+  return JSON.parse(json)[1].map(info => ({
     index: info[7],
     name: info[2],
     email: info[3],
     profileUrl: info[4],
-    isLoggedIn: info.length >= 16, // If the account is signed in (as far as I know)
+    // Signed-out accounts come back as shorter entries
+    isLoggedIn: info.length >= 16
   }));
-  SyncStorage.store({ accounts });
-  renderNumberOfAccounts(accounts);
-  renderAccounts(accounts, defAccount); // re-render accounts that arrived
 }
 
-function renderNumberOfAccounts(accounts) {
-  const accountButton = document.getElementById("accounts_button");
-  const numberOfAccounts = document.createElement("span");
-  numberOfAccounts.innerHTML = ` (${accounts.length})`;
-  accountButton.appendChild(numberOfAccounts);
+// Account numbers differ between devices, so the list is kept in local storage.
+export async function loadSettings() {
+  const [synced, local] = await Promise.all([
+    api.storage.sync.get(['defaultAccount', 'defaultAccountEmail', 'rules', 'accounts']),
+    api.storage.local.get('accounts')
+  ]);
+  return {
+    defaultAccount: synced.defaultAccount ?? 0,
+    defaultAccountEmail: synced.defaultAccountEmail,
+    rules: synced.rules ?? [],
+    // Versions up to 2.1.1 kept the list in sync storage
+    accounts: local.accounts ?? synced.accounts ?? []
+  };
 }
 
-function renderAccounts(accounts, defaultAccount) {
-  const accountsBody = document.getElementById("accounts_body");
-  accountsBody.innerHTML = ""; // to remove all children, if any
-
-  accounts.forEach((user) => {
-    const t = document.getElementById("cell_template").content;
-    const cellContent = document.importNode(t, true);
-    cellContent.querySelector(".cell-image").src = user.profileUrl;
-    let title;
-    if (user.isLoggedIn) {
-      title = `${user.index + 1}) ${user.name}`;
-    } else {
-      title = user.name;
-    }
-    cellContent.querySelector(".cell-title").textContent = title;
-    cellContent.querySelector(".cell-description").textContent = user.email;
-
-    if (!user.isLoggedIn) {
-      cellContent.querySelector(".cell-corner").textContent = "Signed out";
-      cellContent.querySelector(".cell-body").addEventListener("click", () => {
-        chrome.tabs.query(
-          { active: true, currentWindow: true },
-          signIn(user.email)
-        );
-      });
-    } else {
-      if (user.index === defaultAccount) {
-        const checkedImage = document.createElement("img");
-        checkedImage.src = "images/checked.svg";
-        cellContent.querySelector(".cell-corner").appendChild(checkedImage);
-      }
-      cellContent
-        .querySelector(".cell-body")
-        .addEventListener("click", async () => {
-          SyncStorage.store({ defaultAccount: user.index }, function () {
-            redirectCurrentTab(user.index);
-            window.close();
-          });
-        });
-    }
-    accountsBody.appendChild(cellContent);
-  });
+export async function refreshAccounts() {
+  const response = await fetch(LIST_ACCOUNTS_URL, { credentials: 'include' });
+  if (!response.ok) throw new Error(`ListAccounts failed with status ${response.status}`);
+  const accounts = parseListAccounts(await response.text());
+  await api.storage.local.set({ accounts });
+  await rememberDefaultEmail(accounts);
+  return accounts;
 }
 
-SyncStorage.get(["accounts", "defaultAccount"], (data) => {
-  defAccount = data.defaultAccount ?? 0;
-  if (data.accounts && data.accounts.length) {
-    // render accounts that are in the store, if any
-    renderAccounts(data.accounts, defAccount);
-  }
-  chrome.runtime.sendMessage("fetch_google_accounts", populate);
-});
+// Settings saved by older versions only hold the account number.
+async function rememberDefaultEmail(accounts) {
+  const { defaultAccount, defaultAccountEmail } = await api.storage.sync.get([
+    'defaultAccount',
+    'defaultAccountEmail'
+  ]);
+  if (defaultAccountEmail || !defaultAccount) return;
+  const chosen = accounts.find(a => a.isLoggedIn && a.index === defaultAccount);
+  if (chosen) await api.storage.sync.set({ defaultAccountEmail: chosen.email });
+}
 
-function openPage(evt, name) {
-  // Declare all variables
-  let i, tabcontent, tablinks;
+// The account's current number, found by email because signing in and out reorders accounts.
+// 0 (Google's own default, meaning "do nothing") when the chosen account is not signed in.
+function resolveAccountId(accounts, email, savedIndex) {
+  const match = email
+    ? accounts.find(a => a.email === email)
+    : accounts.find(a => a.index === savedIndex);
+  return match?.isLoggedIn ? match.index : 0;
+}
 
-  // Get all elements with class="tabcontent" and hide them
-  tabcontent = document.getElementsByClassName("tabcontent");
-  for (i = 0; i < tabcontent.length; i++) {
-    tabcontent[i].style.display = "none";
-  }
-
-  // Get all elements with class="tablinks" and remove the class "active"
-  tablinks = document.getElementsByClassName("tablinks");
-  for (i = 0; i < tablinks.length; i++) {
-    tablinks[i].className = tablinks[i].className.replace(" active", "");
-  }
-
-  // Show the current tab, and add an "active" class to the button that opened the tab
-  document.getElementById(name).style.display = "block";
-  evt.currentTarget.className += " active";
+export function accountIdForService(settings, service) {
+  const { accounts, rules, defaultAccount, defaultAccountEmail } = settings;
+  // A rule saved for the service itself wins over one saved for a retired alias host
+  const rule = service && (
+    rules.find(r => r.serviceUrl === service.url) ??
+    rules.find(r => service.hosts.includes(r.serviceUrl))
+  );
+  return rule
+    ? resolveAccountId(accounts, rule.accountEmail, rule.accountId)
+    : resolveAccountId(accounts, defaultAccountEmail, defaultAccount);
 }

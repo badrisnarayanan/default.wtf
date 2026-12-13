@@ -1,63 +1,44 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="utf-8" />
+  <title>Default Account+ for Google</title>
   <link rel="stylesheet" href="styles.css" />
-  <script src="utils.js"></script>
+  <script type="module" src="popup.js"></script>
 </head>
 <body class="body">
   <a href="https://github.com/badrisnarayanan/default.wtf" target="_blank" class="link">
     <header>
-      <img src="images/logo.svg" alt="Default Account+ for Google" /> Default Account+ for Google
+      <img src="images/logo.svg" alt="" /> Default Account+ for Google
     </header>
   </a>
   <section class="content">
-    <!-- Tab links -->
-    <div class="tab" width="360px">
-      <button class="tablinks" id="accounts_button">Default account</button>
-      <button class="tablinks" id="rules_button">Rules</button>
+    <div class="tab">
+      <button class="tablinks" id="accounts_button" data-panel="Accounts">Default account</button>
+      <button class="tablinks" id="rules_button" data-panel="Rules">Rules</button>
     </div>
-    <!-- Tab content -->
     <div id="Rules" class="tabcontent">
       <h3>Set account for specific Google&trade; service</h3>
-      <div id="service-picker-container" class="picker-container"></div>
-      <div
-        style="margin-top: 10px"
-        id="account-picker-container"
-        class="picker-container"
-      ></div>
-      <div
-        style="margin-bottom: 20px"
-        id="action-button-div"
-        class="action-button"
-      >
-        <svg
-          width="10"
-          height="6"
-          viewBox="0 0 10 6"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M1 1L4.94343 4.94343C4.97467 4.97467 5.02533 4.97467 5.05657 4.94343L9 1"
-            stroke="#2B2337"
-            stroke-width="2"
-            stroke-linecap="round"
-          />
-        </svg>
+      <div class="picker-container">
+        <label for="service-picker">Select a Google service:</label>
+        <select id="service-picker"></select>
+        <img src="images/arrow.svg" alt="" />
+      </div>
+      <div class="picker-container">
+        <label for="account-picker">Select a default account:</label>
+        <select id="account-picker"></select>
+        <img src="images/arrow.svg" alt="" />
+      </div>
+      <div class="action-button">
+        <button id="add-rule">Add new rule</button>
       </div>
       <div class="hr"></div>
-      <div>
-        <h3>Active rules</h3>
-        <div id="rules-body">
-          <script src="rules.js"></script>
-        </div>
-      </div>
+      <h3>Active rules</h3>
+      <div id="rules-body"></div>
     </div>
     <div id="Accounts" class="tabcontent">
       <h3>Select a default account for all Google&trade; services</h3>
-      <div id="accounts_body">
-        <script src="accounts.js"></script>
-      </div>
+      <div id="accounts_body"></div>
     </div>
     <div class="footer">
       <div>
@@ -77,13 +58,25 @@
     </div>
     <template id="cell_template">
       <a class="cell-body link">
-        <img class="cell-image" />
+        <img class="cell-image" alt="" />
         <div class="top">
           <div class="cell-title"></div>
           <div class="cell-description"></div>
         </div>
         <div class="cell-corner"></div>
       </a>
+    </template>
+    <template id="delete_template">
+      <button class="cell-delete" title="Delete rule">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="12" fill="white"/>
+          <path d="M8.36477 9.11767H15.6354V15.6308C15.6354 16.8288 14.6642 17.8 13.4661 17.8H10.534C9.33597 17.8 8.36477 16.8288 8.36477 15.6308V9.11767Z" stroke="#8B8792" stroke-width="1.2"/>
+          <rect x="10.5883" y="11.3415" width="0.705882" height="3.52941" rx="0.352941" fill="#8B8792"/>
+          <rect x="12.7058" y="11.3415" width="0.705882" height="3.52941" rx="0.352941" fill="#8B8792"/>
+          <path d="M6.35291 8.97921C6.35291 8.72431 6.55954 8.51767 6.81444 8.51767H17.1855C17.4404 8.51767 17.647 8.72431 17.647 8.97921C17.647 9.23411 17.4404 9.44075 17.1855 9.44075H6.81444C6.55954 9.44075 6.35291 9.23411 6.35291 8.97921Z" fill="#8B8792"/>
+          <path d="M9.28226 8.51773V9.11773H9.88226H14.1176H14.7176V8.51773C14.7176 7.01682 13.5008 5.80009 11.9999 5.80009C10.499 5.80009 9.28226 7.01682 9.28226 8.51773Z" stroke="#8B8792" stroke-width="1.2"/>
+        </svg>
+      </button>
     </template>
   </section>
 </body>

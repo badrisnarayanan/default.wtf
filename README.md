@@ -2,14 +2,6 @@
 
 A maintained fork of [default.wtf](https://github.com/uptechteam/default.wtf) updated for **Manifest V3** and modern Chrome versions.
 
-## What's New in v2.0
-
-- **Manifest V3 Support**: Updated for Chrome's latest extension platform
-- **New Google Services**: Added support for Gemini, NotebookLM, AppSheet
-- **Firefox Support**: Maintains MV2 compatibility for Firefox
-- **Service Worker Architecture**: Replaced persistent background page with service worker
-- **Declarative Net Request**: Uses modern Chrome API for URL redirects
-
 ## Features
 
 - Set a default Google account for all Google services
@@ -33,8 +25,17 @@ A maintained fork of [default.wtf](https://github.com/uptechteam/default.wtf) up
 
 ## Supported Google Services
 
-Calendar, Drive, Gmail, Meet, Docs, Photos, Keep, Chat, Maps, News, Ads, Analytics, Firebase, Cloud Console, Play Store, YouTube, Translate, Classroom, and many more including:
-- **New**: Gemini, NotebookLM, Looker Studio, AppSheet
+Gmail (including gmail.com), Calendar, Drive, Docs, Sheets, Slides, Forms, Meet, Chat, Photos, Keep, Contacts, Maps, Translate, News, Gemini, NotebookLM, AI Studio, Cloud Console, Firebase, Analytics, Trends, Pay, Takeout, Jules and more. The full list is in [services.js](services.js).
+
+Good to know:
+- Links you click inside Google keep the account you are using there, so Google's own account switcher works for one-off visits.
+- Google Play, Google Store and the Chrome Web Store can't be redirected. They are switched for links opened in a new tab from outside Google, from the popup and with shortcuts, but not when you type its address or use a bookmark.
+- Sites that serve pages from their own cache, such as developers.google.com, may open with Google's first account on repeat visits.
+- YouTube is not supported.
+
+## Development
+
+Run `npm install` once, then `npm test`.
 
 ## License
 

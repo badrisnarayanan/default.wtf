@@ -18,12 +18,21 @@ jobs:
           VERSION=$(jq -r '.version' manifest.json)
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run tests
+        run: npm ci && npm test
+
       - name: Create extension zip
         run: |
           zip -r extension.zip . \
             -x "*.git*" \
             -x "*.github*" \
             -x "*.claude*" \
+            -x ".aislop/*" \
             -x "*.md" \
             -x "manifest_firefox.json" \
             -x "*.DS_Store" \

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: January 15, 2026**
+**Last updated: December 13, 2026**
 
 ## Overview
 
@@ -8,26 +8,27 @@ Default Account+ for Google ("the Extension") is committed to protecting your pr
 
 ## Data Collection
 
-**The Extension does not collect, store, or transmit any personal data.**
+**The Extension does not send any data to its developer or to third parties.**
 
-## What the Extension Does
+## What the Extension Stores
 
-The Extension stores only your preferences locally in your browser:
-- Your default Google account selection
-- Per-service account preferences (e.g., which account to use for Gmail vs Drive)
+Kept on your device only (`chrome.storage.local`):
+- The list of Google accounts signed in to your browser (name, email address and profile picture link), read from Google so you can pick one
 
-This data is stored using Chrome's built-in `chrome.storage.sync` API and is:
-- Stored locally on your device
-- Synced only to your own Chrome profile (if you have Chrome sync enabled)
-- Never transmitted to any external servers
-- Never shared with third parties
+Kept in your browser's settings storage (`chrome.storage.sync`), which Chrome or Firefox syncs between your own devices if you have sync enabled:
+- Your default Google account (its number and email address)
+- Per-service account preferences (for example, which account to use for Gmail or Drive)
+
+## Network Requests
+
+The only request the Extension makes is to `accounts.google.com`, to read the list of signed-in accounts.
 
 ## Permissions Explained
 
 - **tabs**: Used to detect which Google service you're visiting
-- **storage**: Used to save your account preferences locally
+- **storage**: Used to save your account preferences
 - **declarativeNetRequest**: Used to redirect URLs to your preferred account
-- **host_permissions (*.google.com)**: Required to apply your preferences on Google services
+- **host_permissions (Google domains and gmail.com)**: Required to apply your preferences on Google services
 
 ## Third-Party Services
 

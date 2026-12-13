@@ -1,182 +1,40 @@
-// Background script for Firefox (Manifest V2)
-// Firefox still supports webRequest blocking, so we use the original approach
+// Background script for Firefox (Manifest V2), which can redirect with a blocking webRequest listener.
 
-let defaultAccount = 0;
-let rules = [];
-let accounts = [];
+import { accountIdForService, loadSettings } from './accounts.js';
+import { api } from './api.js';
+import { handleShortcut } from './commands.js';
+import { findService, isGoogleUrl, isSwitchedOnce, namesAccount, switchAccountUrl } from './services.js';
+import { listenToTabs, refreshInBackground } from './tab-events.js';
 
-chrome.runtime.onInstalled.addListener(function (details) {
-  if (details.reason == "install") {
-    SyncStorage.get("rules", (data) => {
-      if (data.rules === undefined) {
-        SyncStorage.store({ rules: [] });
-      }
-    });
-    SyncStorage.get("defaultAccount", (data) => {
-      if (data.defaultAccount === undefined) {
-        SyncStorage.store({ defaultAccount: 0 });
-      }
-    });
-  }
-});
+const logError = message => error => console.error(message, error);
 
-SyncStorage.get("defaultAccount", (data) => {
-  defaultAccount = data.defaultAccount ?? 0;
-});
+// The blocking listener has to answer synchronously, so settings are cached.
+let settings = { defaultAccount: 0, rules: [], accounts: [] };
 
-SyncStorage.get("rules", (data) => {
-  rules = data.rules ?? [];
-});
-
-SyncStorage.get("accounts", (data) => {
-  accounts = data.accounts ?? [];
-});
-
-chrome.storage.onChanged.addListener(function (changes, namespace) {
-  if ("defaultAccount" in changes) {
-    defaultAccount = changes["defaultAccount"].newValue;
-  }
-  if ("rules" in changes) {
-    rules = changes["rules"].newValue;
-  }
-  if ("accounts" in changes) {
-    accounts = changes["accounts"].newValue;
-  }
-});
-
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message === "fetch_google_accounts") {
-    const url =
-      "https://accounts.google.com/ListAccounts?gpsia=1&source=ogb&mo=1&origin=https://accounts.google.com";
-    fetch(url)
-      .then((response) => response.text())
-      .then(function (rawText) {
-        const parser = new DOMParser();
-        const html = parser
-          .parseFromString(rawText, "application/xml")
-          .querySelector("script").innerHTML;
-        return html
-          .split("'")[1]
-          .replace(/\\x([0-9a-fA-F]{2})/g, (match, paren) =>
-            String.fromCharCode(parseInt(paren, 16))
-          )
-          .replace(/\\\//g, "/")
-          .replace(/\\n/g, "");
-      })
-      .then((text) => JSON.parse(text))
-      .then(sendResponse);
-    return true;
-  }
-});
-
-// collect last 4 redirectUrls
-let last4RedirectUrls = [];
-const maxRedirectTimeMS = 250;
-
-function detectRedirectCycle(redirectUrl) {
-  const currentTime = new Date().getTime();
-  if (last4RedirectUrls.length === 0) {
-    last4RedirectUrls.push({ time: currentTime, redirectUrl });
-    return false;
-  }
-  const lastRedirect = last4RedirectUrls[last4RedirectUrls.length - 1];
-  if (currentTime - lastRedirect.time > maxRedirectTimeMS) {
-    last4RedirectUrls = [];
-  }
-  if (lastRedirect.redirectUrl === redirectUrl) {
-    last4RedirectUrls.push({ time: currentTime, redirectUrl });
-  }
-  return last4RedirectUrls.length >= 4;
+async function reloadSettings() {
+  settings = await loadSettings();
 }
 
-chrome.webRequest.onBeforeRequest.addListener(
-  (details) => {
-    if (
-      details.url &&
-      // filter only get requests from the main_frame (user-initiated)
-      details.method === "GET" &&
-      // test if it's one of the Google services
-      isGoogleServiceUrl(details.url) &&
-      // test if the URL does not contain "authuser" or "/u/0"
-      details.url.toLowerCase().indexOf("authuser") < 0 &&
-      !/https?:\/\/.*\.google\.co.*\/u\/\d+/i.test(details.url)
-    ) {
-      // Check google service is Docs, do not redirect on document creation
-      if (
-        details.url.includes("docs.google") &&
-        details.url.includes("/create")
-      ) {
-        return;
-      }
-      //
-      const accountId = getAccountForService(details.url);
-      const redirectUrl = convertToRedirectUrl(details.url, accountId);
-      // Cos with "0" there are many redirect problems, and Google handles it anyway
-      // isAccountLoggedIn - cos there will be ERR_TOO_MANY_REDIRECTS
-      if (redirectUrl && accountId !== 0 && isAccountLoggedIn(accountId)) {
-        if (detectRedirectCycle(redirectUrl)) return; // ERR_TOO_MANY_REQUESTS (detecting a redirect cycle)
-        return { redirectUrl };
-      }
-    }
-  },
-  // filters
-  {
-    types: ["main_frame"],
-    urls: ["<all_urls>"],
-  },
-  // extraInfoSpec
-  ["blocking"]
+function redirectRequest({ url, method, originUrl }) {
+  if (method !== 'GET' || namesAccount(url) || (originUrl && isGoogleUrl(originUrl))) return {};
+
+  const isGmailShortcut = /^(www\.)?gmail\.com$/.test(new URL(url).hostname);
+  const target = isGmailShortcut ? 'https://mail.google.com/mail/' : url;
+  const service = findService(target);
+  if (!service || isSwitchedOnce(service)) return {};
+
+  const accountId = accountIdForService(settings, service);
+  return accountId === 0 ? {} : { redirectUrl: switchAccountUrl(target, accountId) };
+}
+
+api.webRequest.onBeforeRequest.addListener(
+  redirectRequest,
+  { types: ['main_frame'], urls: ['<all_urls>'] },
+  ['blocking']
 );
 
-chrome.tabs.onCreated.addListener((tab) => {
-  const url = tab.pendingUrl || tab.url;
-  if (!url || !isGoogleServiceUrl(url)) return;
-  if (tab.openerTabId) {
-    chrome.tabs.get(tab.openerTabId, (openerTab) => {
-      if (openerTab && isAnyGoogleUrl(openerTab.url)) return;
-      const accountId = getAccountForService(url);
-      const redirectUrl = convertToRedirectUrl(url, accountId);
-      if (redirectUrl) {
-        chrome.tabs.update(tab.id, { url: redirectUrl });
-      }
-    });
-  } else {
-    const accountId = getAccountForService(url);
-    const redirectUrl = convertToRedirectUrl(url, accountId);
-    if (redirectUrl) {
-      chrome.tabs.update(tab.id, { url: redirectUrl });
-    }
-  }
-});
+api.storage.onChanged.addListener(() => reloadSettings().catch(logError('Failed to read settings:')));
+api.commands.onCommand.addListener(command => handleShortcut(command).catch(logError('Shortcut failed:')));
 
-chrome.commands.onCommand.addListener((command) => {
-  if (command?.indexOf("switch_to_ga_") >= 0) {
-    try {
-      const accNum = parseInt(command.charAt(command.length - 1)) - 1;
-      SyncStorage.get("accounts", (data) => {
-        // redirect only if accNum is not > than total number of accounts
-        if (data.accounts && data.accounts.length > accNum) {
-          redirectCurrentTab(accNum);
-        }
-      });
-    } catch {}
-  }
-});
-
-// checks if the account is logged in (to redirect only logged in Accounts)
-function isAccountLoggedIn(accountIndex) {
-  return Boolean(accounts[accountIndex]?.isLoggedIn);
-}
-
-function getAccountForService(url) {
-  for (const rule of rules) {
-    const reg = new RegExp(
-      `^https?:\/\/[^?&]*${rule.serviceName.toLowerCase()}\.google\.co.*`,
-      "is"
-    );
-    if (reg.test(url)) {
-      return rule.accountId;
-    }
-  }
-  return defaultAccount;
-}
+listenToTabs();
+reloadSettings().then(refreshInBackground).catch(logError('Failed to read settings:'));
