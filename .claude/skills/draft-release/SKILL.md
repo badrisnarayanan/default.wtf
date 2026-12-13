@@ -9,7 +9,7 @@ Automate the full release flow for the Default Account+ for Google Chrome extens
 
 ## Context
 
-- Repo: `badrisnarayanan/default.wtf` on GitHub
+- Repo: `badrisnarayanan/default-account-plus-for-google` on GitHub
 - Extension versions live in two manifest files that must stay in sync: `manifest.json` (Chrome MV3) and `manifest_firefox.json` (Firefox MV2)
 - The `.github/workflows/publish-chrome.yml` workflow triggers on `release: [published]` — creating the GitHub release is what kicks off the Chrome Web Store upload
 - Version format is `X.Y.Z` (semver without `v` prefix). Git tags and release titles use the `v` prefix: `vX.Y.Z`

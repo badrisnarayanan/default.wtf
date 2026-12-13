@@ -41,9 +41,9 @@ Any changes to this privacy policy will be posted in the Extension's GitHub repo
 ## Contact
 
 If you have questions about this privacy policy, please open an issue at:
-https://github.com/badrisnarayanan/default.wtf/issues
+https://github.com/badrisnarayanan/default-account-plus-for-google/issues
 
 ## Open Source
 
 This Extension is open source. You can review the complete source code at:
-https://github.com/badrisnarayanan/default.wtf
+https://github.com/badrisnarayanan/default-account-plus-for-google

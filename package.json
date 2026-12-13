@@ -7,16 +7,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/badrisnarayanan/default.wtf.git"
+    "url": "git+https://github.com/badrisnarayanan/default-account-plus-for-google.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "bugs": {
-    "url": "https://github.com/badrisnarayanan/default.wtf/issues"
+    "url": "https://github.com/badrisnarayanan/default-account-plus-for-google/issues"
   },
-  "homepage": "https://github.com/badrisnarayanan/default.wtf#readme",
+  "homepage": "https://github.com/badrisnarayanan/default-account-plus-for-google#readme",
   "devDependencies": {
     "vitest": "^4.0.18"
   }

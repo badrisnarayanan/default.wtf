@@ -2,7 +2,7 @@
 
 Stop Google opening the wrong account. Choose which account opens Gmail, Meet, Drive, Calendar and more, with a different one per service if you like.
 
-**[Add to Chrome](https://chromewebstore.google.com/detail/igodiikdkigokadhojnklolcffhffdgf)** · [Website](https://badrisnarayanan.github.io/default.wtf/) · [Set a default Google account](https://badrisnarayanan.github.io/default.wtf/set-default-google-account.html) · [Google Meet opens the wrong account](https://badrisnarayanan.github.io/default.wtf/google-meet-wrong-account.html)
+**[Add to Chrome](https://chromewebstore.google.com/detail/igodiikdkigokadhojnklolcffhffdgf)** · [Website](https://badrisnarayanan.github.io/default-account-plus-for-google/) · [Set a default Google account](https://badrisnarayanan.github.io/default-account-plus-for-google/set-default-google-account.html) · [Google Meet opens the wrong account](https://badrisnarayanan.github.io/default-account-plus-for-google/google-meet-wrong-account.html)
 
 A maintained fork of [default.wtf](https://github.com/uptechteam/default.wtf) updated for **Manifest V3** and modern Chrome versions.
 
