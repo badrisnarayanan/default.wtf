@@ -310,6 +310,16 @@ h3 {
   background: #d93025 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 1l7 4-7 4z' fill='white'/%3E%3C/svg%3E") center / 1rem no-repeat;
 }
 
+.watch iframe {
+  display: block;
+  width: 100%;
+  max-width: 48rem;
+  aspect-ratio: 16 / 9;
+  margin: 2rem auto 0;
+  border: 0;
+  border-radius: 1.25rem;
+}
+
 .watch img {
   display: block;
   width: 100%;
